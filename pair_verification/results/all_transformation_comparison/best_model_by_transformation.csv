@@ -1,0 +1,19 @@
+transformation,best_f1_model,best_f1,best_auc_model,best_auc
+AI_SuperResolution_mild,Frozen DINOv2,0.9507575757575758,Residual adapter,0.9814091435185185
+AI_SuperResolution_medium,Residual adapter,0.9465930018416207,Residual adapter,0.9821033720287452
+AI_SuperResolution_strong,Block 12 fine-tuned,0.9477756286266924,Residual adapter,0.9803675856307436
+AIDeblurring_mild,Frozen DINOv2,0.9418386491557224,Residual adapter,0.9826158261582616
+AIDeblurring_medium,Residual adapter,0.9367088607594937,Residual adapter,0.9820522577371892
+AIDeblurring_strong,Block 12 fine-tuned,0.9483747609942639,Residual adapter,0.9842807924203272
+AIDenoising_sigma15,Frozen DINOv2,0.9455909943714822,Residual adapter,0.9816722301700843
+AIDenoising_sigma25,Frozen DINOv2,0.9440298507462687,Residual adapter,0.9820700545506748
+AIDenoising_sigma50,Residual adapter,0.9475587703435805,Residual adapter,0.982259691598213
+AIInpainting_mild,Block 12 fine-tuned,0.9475728155339805,Frozen DINOv2,0.9834625322997416
+AIInpainting_medium,Block 12 fine-tuned,0.9477756286266924,Frozen DINOv2,0.984104938271605
+AIInpainting_strong,Residual adapter,0.9576427255985267,Residual adapter,0.9848406546080964
+AIOutpainting_mild,Block 12 fine-tuned,0.9407265774378585,Residual adapter,0.9798070100752093
+AIOutpainting_medium,Block 12 fine-tuned,0.9356060606060606,Residual adapter,0.9802375960866526
+AIOutpainting_strong,Frozen DINOv2,0.9357798165137615,Frozen DINOv2,0.9830223353124117
+DiffusionImg2Img_0.2,Frozen DINOv2,0.9243986254295533,Frozen DINOv2,0.9706277706277706
+DiffusionImg2Img_0.4,Residual adapter,0.7464285714285714,Residual adapter,0.8028246144977664
+DiffusionImg2Img_0.6,Residual adapter,0.6190476190476191,Residual adapter,0.6813487322447896

@@ -1,0 +1,2 @@
+best_epoch,validation_auc,validation_threshold,validation_f1
+1,0.9511890838206627,0.4343216837853894,0.8864142538975501

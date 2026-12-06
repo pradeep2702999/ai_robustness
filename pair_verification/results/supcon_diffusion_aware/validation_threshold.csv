@@ -1,0 +1,2 @@
+threshold_selected_on_validation,validation_best_f1,validation_roc_auc,selection_method
+0.6223190851773375,0.9020155657553383,0.9634095201182512,maximum validation F1

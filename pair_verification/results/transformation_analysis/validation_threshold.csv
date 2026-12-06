@@ -1,0 +1,2 @@
+threshold_selected_on_validation,validation_global_f1,selection_method
+0.10790783526820402,0.8983320095313742,maximum validation F1

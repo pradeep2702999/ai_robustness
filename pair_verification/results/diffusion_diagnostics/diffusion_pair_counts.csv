@@ -1,0 +1,15 @@
+split,strength,total_pairs,positive_pairs,negative_pairs,label,pair_type,pairs
+validation,0.2,539.0,270.0,269.0,,,
+validation,0.4,542.0,270.0,272.0,,,
+validation,0.6,524.0,270.0,254.0,,,
+validation,,,,,0.0,diffusion_vs_diffusion,62.0
+validation,,,,,0.0,diffusion_vs_other,696.0
+validation,,,,,1.0,diffusion_vs_diffusion,45.0
+validation,,,,,1.0,diffusion_vs_other,720.0
+test,0.2,529.0,270.0,259.0,,,
+test,0.4,527.0,270.0,257.0,,,
+test,0.6,549.0,270.0,279.0,,,
+test,,,,,0.0,diffusion_vs_diffusion,79.0
+test,,,,,0.0,diffusion_vs_other,660.0
+test,,,,,1.0,diffusion_vs_diffusion,45.0
+test,,,,,1.0,diffusion_vs_other,720.0

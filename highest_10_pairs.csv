@@ -1,0 +1,11 @@
+image_id,transformed_file,transformation,condition,strength,similarity
+99,099~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999998807907104
+19,019~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999998211860656
+10,010~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999997615814208
+56,056~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999995231628418
+30,030~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.999999463558197
+33,033~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999993443489076
+9,009~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.999999225139618
+28,028~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999991655349731
+13,013~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999991059303284
+1,001~AISuperResolution~severity~mild.png,AI_SuperResolution,AI_SuperResolution_mild,mild,0.9999989867210388

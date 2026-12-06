@@ -1,0 +1,2 @@
+threshold,validation_auc,validation_f1,selection_metric
+0.10796218365430832,0.9586536408163576,0.8983320095313742,maximum_validation_f1

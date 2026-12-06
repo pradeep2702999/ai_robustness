@@ -1,0 +1,11 @@
+image_id,transformed_file,transformation,condition,strength,similarity
+40,040~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0514366328716278
+52,052~DiffusionImg2Img~strength~0.40.png,DiffusionImg2Img,DiffusionImg2Img_0.4,0.4,-0.0400001443922519
+35,035~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0359314233064651
+50,050~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0323982909321785
+69,069~DiffusionImg2Img~strength~0.40.png,DiffusionImg2Img,DiffusionImg2Img_0.4,0.4,-0.0306660681962966
+31,031~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0269269980490207
+6,006~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0269077308475971
+49,049~DiffusionImg2Img~strength~0.40.png,DiffusionImg2Img,DiffusionImg2Img_0.4,0.4,-0.0197536163032054
+69,069~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0186516419053077
+68,068~DiffusionImg2Img~strength~0.60.png,DiffusionImg2Img,DiffusionImg2Img_0.6,0.6,-0.0185311082750558

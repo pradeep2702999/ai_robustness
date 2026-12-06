@@ -1,0 +1,19 @@
+transformation,Block 12 fine-tuned,Frozen DINOv2,Residual adapter
+AI_SuperResolution_mild,270,270,270
+AI_SuperResolution_medium,270,270,270
+AI_SuperResolution_strong,270,270,270
+AIDeblurring_mild,270,270,270
+AIDeblurring_medium,270,270,270
+AIDeblurring_strong,270,270,270
+AIDenoising_sigma15,270,270,270
+AIDenoising_sigma25,270,270,270
+AIDenoising_sigma50,270,270,270
+AIInpainting_mild,270,270,270
+AIInpainting_medium,270,270,270
+AIInpainting_strong,270,270,270
+AIOutpainting_mild,270,270,270
+AIOutpainting_medium,270,270,270
+AIOutpainting_strong,270,270,270
+DiffusionImg2Img_0.2,270,270,270
+DiffusionImg2Img_0.4,270,270,270
+DiffusionImg2Img_0.6,270,270,270

@@ -1,0 +1,12 @@
+# Datasets
+Dataset/
+dataset/
+external_dataset/
+
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Large checkpoints (>100 MB GitHub limit)
+pair_verification/results/partial_finetune_dinov2_block12/best_checkpoint.pt

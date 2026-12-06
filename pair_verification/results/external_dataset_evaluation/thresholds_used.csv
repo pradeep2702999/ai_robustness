@@ -1,0 +1,4 @@
+model,threshold,source
+Frozen_DINOv2_baseline,0.107962,results/baseline_threshold.csv
+Residual_adapter,0.3264071990847588,checkpoint validation_threshold
+Block12_finetuned,0.4343217,results/partial_finetune_dinov2_block12/validation_selection.csv

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Robustness — Image Comparison &amp; Similarity Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #172033;
+      --border: #253149;
+      --text: #e6edf7;
+      --muted: #93a3bd;
+      --accent: #4f8cff;
+      --accent-2: #22d3ee;
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #162238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.ready { background: var(--good); }
+    .dot.err { background: var(--bad); }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .controls-left, .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    select:hover, button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #3366e6);
+      border-color: transparent;
+      font-weight: 600;
+      padding: 8px 18px;
+    }
+    button.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    label.toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .dropzone {
+      position: relative;
+      background: var(--panel);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .dropzone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .dropzone-meta {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .preview-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080c13;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 165px;
+      max-height: 280px;
+      cursor: pointer;
+      position: relative;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      display: block;
+    }
+    .preview-placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .preview-placeholder strong {
+      color: var(--accent-2);
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: var(--bad-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.88rem;
+    }
+
+    .results-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .results-section.visible {
+      display: flex;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 650;
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #0d121d;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .viewer-stage {
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .split-container {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+    .split-container img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      pointer-events: none;
+    }
+    .split-top {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 50% 0 0);
+    }
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      cursor: ew-resize;
+      transform: translateX(-50%);
+    }
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+    .split-labels {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .img-tag {
+      background: rgba(11, 15, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .side-by-side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    .side-item {
+      background: #0c111b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .side-item img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .side-caption {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .overlay-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .overlay-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 8px;
+    }
+    .overlay-top {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.5;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(460px, 100%);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .model-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .model-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .model-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.same {
+      background: var(--good-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge.diff {
+      background: var(--bad-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .score-big {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .score-meta {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .bar-track {
+      position: relative;
+      height: 8px;
+      background: #0c121e;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: visible;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-fill.same {
+      background: linear-gradient(90deg, #22c55e, #22d3ee);
+    }
+    .bar-fill.diff {
+      background: linear-gradient(90deg, #f97316, #ef4444);
+    }
+    .bar-thresh {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: #fbbf24;
+    }
+    .bar-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .metrics-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .metric-table tr {
+      border-bottom: 1px solid rgba(37, 49, 73, 0.65);
+    }
+    .metric-table tr:last-child {
+      border-bottom: none;
+    }
+    .metric-table td {
+      padding: 8px 4px;
+      vertical-align: middle;
+    }
+    .metric-table td:first-child {
+      color: var(--text);
+    }
+    .metric-table td.desc {
+      color: var(--muted);
+      font-size: 0.77rem;
+    }
+    .metric-table td.val {
+      text-align: right;
+      font-family: var(--mono);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    canvas#histCanvas {
+      width: 100%;
+      height: 210px;
+      background: #0a0f19;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .upload-grid, .metrics-columns, .heatmap-grid, .side-by-side {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Image Comparison &amp; Similarity Studio</h1>
+        <p>Visual comparison and DINOv2 identity verification (Frozen, Residual Adapter, and Block-12 Partially Fine-tuned)</p>
+      </div>
+      <div class="status-bar">
+        <div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Checking backend...</span></div>
+        <div class="pill">Device: <strong id="deviceLabel" style="color:var(--text)">—</strong></div>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="controls-left">
+        <select id="sampleSelect" style="display:none; max-width: 390px;">
+          <option value="">Load curated sample pair...</option>
+        </select>
+        <button id="swapBtn" type="button" title="Swap Image A and Image B">Swap A ↔ B</button>
+      </div>
+      <div class="controls-right">
+        <button id="exportBtn" type="button" disabled>Export JSON</button>
+        <button id="compareBtn" class="primary" type="button" disabled>Compare Images</button>
+      </div>
+    </div>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <div class="upload-grid">
+      <div class="dropzone" id="dropA">
+        <div class="dropzone-header">
+          <span class="dropzone-title">Image A (Reference)</span>
+          <span class="dropzone-meta" id="metaA">No image</span>
+        </div>
+        <div class="preview-box" id="boxA">
+          <div class="preview-placeholder">
+            Drop an image here or <strong>click to browse</strong><br />
+            PNG, JPG, WEBP, BMP supported
+          </div>
+        </div>
+        <input type="file" id="fileA" accept="image/*" hidden />
+      </div>
+
+      <div class="dropzone" id="dropB">
+        <div class="dropzone-header">
+          <span class="dropzone-title">Image B (Candidate / Transformed)</span>
+          <span class="dropzone-meta" id="metaB">No image</span>
+        </div>
+        <div class="preview-box" id="boxB">
+          <div class="preview-placeholder">
+            Drop an image here or <strong>click to browse</strong><br />
+            PNG, JPG, WEBP, BMP supported
+          </div>
+        </div>
+        <input type="file" id="fileB" accept="image/*" hidden />
+      </div>
+    </div>
+
+    <section id="resultsSection" class="results-section">
+      <!-- Visual Comparison Stage -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Interactive Visual Inspection</h2>
+            <div class="card-sub" id="alignInfo">Aligned comparison canvas</div>
+          </div>
+          <div class="tabs" id="viewTabs">
+            <button class="tab-btn active" data-mode="split">Split Slider</button>
+            <button class="tab-btn" data-mode="side">Side-by-Side</button>
+            <button class="tab-btn" data-mode="maps">Difference &amp; Semantic Maps</button>
+            <button class="tab-btn" data-mode="overlay">Overlay Blend</button>
+          </div>
+        </div>
+        <div class="viewer-stage" id="viewerStage"></div>
+      </div>
+
+      <!-- Deep Semantic & Identity Verification -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Deep Identity Verification &amp; DINOv2 Semantic Similarity</h2>
+            <div class="card-sub">Cosine similarity vs validation-selected thresholds (yellow marker on bar)</div>
+          </div>
+        </div>
+        <div class="models-grid" id="modelsGrid"></div>
+        <div style="margin-top:16px; display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:10px;" id="dinoExtraGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      b64A: null,
+      b64B: null,
+      nameA: "",
+      nameB: "",
+      lastResult: null,
+      viewMode: "split",
+      splitPct: 50,
+      overlayOpacity: 0.5,
+      samples: [],
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const b = el("errorBanner");
+      b.textContent = msg;
+      b.style.display = msg ? "block" : "none";
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function setImageSlot(slot, dataUrl, filename, byteSize) {
+      const img = new Image();
+      img.onload = () => {
+        if (slot === "A") {
+          state.b64A = dataUrl;
+          state.nameA = filename;
+          el("metaA").textContent = `${img.naturalWidth}×${img.naturalHeight} · ${formatBytes(byteSize)}`;
+          el("boxA").innerHTML = `<img src="${dataUrl}" alt="Image A" />`;
+        } else {
+          state.b64B = dataUrl;
+          state.nameB = filename;
+          el("metaB").textContent = `${img.naturalWidth}×${img.naturalHeight} · ${formatBytes(byteSize)}`;
+          el("boxB").innerHTML = `<img src="${dataUrl}" alt="Image B" />`;
+        }
+        el("compareBtn").disabled = !(state.b64A && state.b64B);
+      };
+      img.src = dataUrl;
+    }
+
+    function readFileToSlot(file, slot) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => setImageSlot(slot, reader.result, file.name, file.size);
+      reader.readAsDataURL(file);
+    }
+
+    function wireDropzone(dropId, boxId, inputId, slot) {
+      const drop = el(dropId);
+      const box = el(boxId);
+      const input = el(inputId);
+
+      box.addEventListener("click", () => input.click());
+      input.addEventListener("change", (e) => {
+        if (e.target.files[0]) readFileToSlot(e.target.files[0], slot);
+      });
+
+      ["dragenter", "dragover"].forEach((evt) =>
+        drop.addEventListener(evt, (e) => {
+          e.preventDefault();
+          drop.classList.add("dragover");
+        })
+      );
+      ["dragleave", "drop"].forEach((evt) =>
+        drop.addEventListener(evt, (e) => {
+          e.preventDefault();
+          drop.classList.remove("dragover");
+        })
+      );
+      drop.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) readFileToSlot(file, slot);
+      });
+    }
+
+    wireDropzone("dropA", "boxA", "fileA", "A");
+    wireDropzone("dropB", "boxB", "fileB", "B");
+
+    el("swapBtn").addEventListener("click", () => {
+      const [tmpB64, tmpName, tmpMeta, tmpHtml] = [
+        state.b64A, state.nameA, el("metaA").textContent, el("boxA").innerHTML
+      ];
+      state.b64A = state.b64B;
+      state.nameA = state.nameB;
+      el("metaA").textContent = el("metaB").textContent;
+      el("boxA").innerHTML = el("boxB").innerHTML;
+
+      state.b64B = tmpB64;
+      state.nameB = tmpName;
+      el("metaB").textContent = tmpMeta;
+      el("boxB").innerHTML = tmpHtml;
+    });
+
+    async function urlToDataUrl(url) {
+      const resp = await fetch(url);
+      const blob = await resp.blob();
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ dataUrl: reader.result, size: blob.size });
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    el("sampleSelect").addEventListener("change", async (e) => {
+      const idx = e.target.value;
+      if (idx === "") return;
+      const sample = state.samples[Number(idx)];
+      if (!sample) return;
+      showError("");
+      try {
+        const [a, b] = await Promise.all([
+          urlToDataUrl(`/api/sample_image?path=${encodeURIComponent(sample.image1)}`),
+          urlToDataUrl(`/api/sample_image?path=${encodeURIComponent(sample.image2)}`),
+        ]);
+        setImageSlot("A", a.dataUrl, sample.image1.split("/").pop(), a.size);
+        setImageSlot("B", b.dataUrl, sample.image2.split("/").pop(), b.size);
+      } catch (err) {
+        showError(`Failed to load sample pair: ${err.message}`);
+      }
+    });
+
+    async function pollStatus() {
+      try {
+        const resp = await fetch("/api/status");
+        const data = await resp.json();
+        el("deviceLabel").textContent = data.device.toUpperCase();
+        if (data.warmup_error) {
+          el("statusDot").className = "dot err";
+          el("statusText").textContent = `Model load error: ${data.warmup_error}`;
+        } else if (data.models_ready) {
+          el("statusDot").className = "dot ready";
+          el("statusText").textContent = "DINOv2, Residual & Block-12 ready";
+        } else {
+          el("statusDot").className = "dot";
+          el("statusText").textContent = "Warming DINOv2 models...";
+          setTimeout(pollStatus, 1500);
+        }
+
+        if (data.samples_available && state.samples.length === 0) {
+          state.samples = data.samples;
+          const sel = el("sampleSelect");
+          sel.style.display = "inline-block";
+          data.samples.forEach((s, i) => {
+            const opt = document.createElement("option");
+            opt.value = String(i);
+            opt.textContent = s.title;
+            sel.appendChild(opt);
+          });
+        }
+      } catch {
+        el("statusDot").className = "dot err";
+        el("statusText").textContent = "Server disconnected";
+      }
+    }
+
+    el("compareBtn").addEventListener("click", async () => {
+      if (!state.b64A || !state.b64B) return;
+      showError("");
+      const btn = el("compareBtn");
+      btn.disabled = true;
+      btn.textContent = "Comparing...";
+      try {
+        const resp = await fetch("/api/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_a_b64: state.b64A,
+            image_b_b64: state.b64B,
+            include_block12: true,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Comparison failed");
+        state.lastResult = data;
+        el("exportBtn").disabled = false;
+        renderResults(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Compare Images";
+      }
+    });
+
+    el("exportBtn").addEventListener("click", () => {
+      if (!state.lastResult) return;
+      const exportPayload = structuredClone(state.lastResult);
+      delete exportPayload.visuals; // keep report lightweight & readable
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "image_comparison_report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el("viewTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.viewMode = btn.dataset.mode;
+      if (state.lastResult) renderViewer(state.lastResult);
+    });
+
+    function renderViewer(data) {
+      const stage = el("viewerStage");
+      const v = data.visuals;
+      const m = data.metadata;
+      el("alignInfo").textContent = m.size_mismatch
+        ? `Resolutions differ (${m.image_a.width}×${m.image_a.height} vs ${m.image_b.width}×${m.image_b.height}) — aligned to ${m.aligned_size.width}×${m.aligned_size.height} for pixel & structural maps`
+        : `Matched resolution (${m.aligned_size.width}×${m.aligned_size.height})`;
+
+      if (state.viewMode === "split") {
+        stage.innerHTML = `
+          <div class="split-container" id="splitBox">
+            <img src="${v.aligned_b_png}" alt="Image B" />
+            <div class="split-top" id="splitTop" style="clip-path: inset(0 ${100 - state.splitPct}% 0 0);">
+              <img src="${v.aligned_a_png}" alt="Image A" />
+            </div>
+            <div class="split-divider" id="splitDiv" style="left:${state.splitPct}%;">
+              <div class="split-handle">↔</div>
+            </div>
+            <div class="split-labels">
+              <span class="img-tag">Image A</span>
+              <span class="img-tag">Image B</span>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span>Image A</span>
+            <input type="range" min="0" max="100" value="${state.splitPct}" id="splitRange" />
+            <span>Image B</span>
+          </div>
+        `;
+        const box = el("splitBox");
+        const top = el("splitTop");
+        const div = el("splitDiv");
+        const range = el("splitRange");
+        const updateSplit = (pct) => {
+          state.splitPct = Math.max(0, Math.min(100, pct));
+          top.style.clipPath = `inset(0 ${100 - state.splitPct}% 0 0)`;
+          div.style.left = `${state.splitPct}%`;
+          range.value = String(Math.round(state.splitPct));
+        };
+        let dragging = false;
+        const onMove = (clientX) => {
+          const rect = box.getBoundingClientRect();
+          updateSplit(((clientX - rect.left) / rect.width) * 100);
+        };
+        box.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          box.setPointerCapture(e.pointerId);
+          onMove(e.clientX);
+        });
+        box.addEventListener("pointermove", (e) => { if (dragging) onMove(e.clientX); });
+        box.addEventListener("pointerup", () => { dragging = false; });
+        range.addEventListener("input", (e) => updateSplit(Number(e.target.value)));
+      } else if (state.viewMode === "side") {
+        stage.innerHTML = `
+          <div class="side-by-side">
+            <div class="side-item">
+              <img src="${v.aligned_a_png}" alt="Image A" />
+              <div class="side-caption">Image A (${m.image_a.width}×${m.image_a.height})</div>
+            </div>
+            <div class="side-item">
+              <img src="${v.aligned_b_png}" alt="Image B" />
+              <div class="side-caption">Image B (${m.image_b.width}×${m.image_b.height})</div>
+            </div>
+          </div>
+        `;
+      } else if (state.viewMode === "maps") {
+        stage.innerHTML = `
+          <div class="heatmap-grid">
+            <div class="side-item">
+              <img src="${v.diff_heatmap_png}" alt="Pixel Difference Heatmap" />
+              <div class="side-caption">Absolute Pixel Diff (Inferno, scale max ${v.diff_scale_max}/255)</div>
+            </div>
+            <div class="side-item">
+              <img src="${v.patch_heatmap_png}" alt="DINOv2 Patch Map" />
+              <div class="side-caption">DINOv2 Patch Semantic Similarity (16×16 spatial alignment)</div>
+            </div>
+          </div>
+        `;
+      } else if (state.viewMode === "overlay") {
+        stage.innerHTML = `
+          <div class="overlay-wrap">
+            <img src="${v.aligned_a_png}" alt="Image A" />
+            <img src="${v.aligned_b_png}" alt="Image B" class="overlay-top" id="overlayTop" style="opacity:${state.overlayOpacity};" />
+          </div>
+          <div class="slider-row">
+            <span>100% A</span>
+            <input type="range" min="0" max="100" value="${Math.round(state.overlayOpacity * 100)}" id="overlayRange" />
+            <span id="overlayPct">${Math.round(state.overlayOpacity * 100)}% B</span>
+          </div>
+        `;
+        el("overlayRange").addEventListener("input", (e) => {
+          state.overlayOpacity = Number(e.target.value) / 100;
+          el("overlayTop").style.opacity = String(state.overlayOpacity);
+          el("overlayPct").textContent = `${e.target.value}% B`;
+        });
+      }
+    }
+
+    function renderModels(data) {
+      const labels = {
+        residual_adapter: "Residual Adapter (DINOv2 L12)",
+        dinov2_baseline: "Frozen DINOv2-Base (CLS)",
+        block12_finetuned: "Partially Fine-tuned DINOv2 (Block-12)",
+      };
+      const order = ["residual_adapter", "dinov2_baseline", "block12_finetuned"];
+      const models = data.semantic_metrics.models;
+
+      const grid = el("modelsGrid");
+      grid.innerHTML = "";
+      order.forEach((key) => {
+        const m = models[key];
+        if (!m) return;
+        const barPct = Math.max(0, Math.min(100, m.score * 100));
+        const threshPct = Math.max(0, Math.min(100, m.threshold * 100));
+        const negTag = m.score < 0 ? " (below 0.0)" : "";
+        const card = document.createElement("div");
+        card.className = "model-card";
+        card.innerHTML = `
+          <div class="model-top">
+            <span class="model-name">${labels[key] || key}</span>
+            <span class="badge ${m.same_identity ? "same" : "diff"}">${m.label}</span>
+          </div>
+          <div class="score-big">${m.score.toFixed(4)}</div>
+          <div class="score-meta">Threshold: ${m.threshold.toFixed(4)} · Margin: ${m.margin >= 0 ? "+" : ""}${m.margin.toFixed(4)}</div>
+          <div class="bar-track" title="Scale [0.0, 1.0]; yellow marker = threshold (${m.threshold.toFixed(4)})">
+            <div class="bar-fill ${m.same_identity ? "same" : "diff"}" style="width:${barPct.toFixed(2)}%;"></div>
+            <div class="bar-thresh" style="left:${threshPct.toFixed(2)}%;"></div>
+          </div>
+          <div class="bar-scale">
+            <span>0.0${negTag}</span>
+            <span style="color:#fbbf24;">T=${m.threshold.toFixed(2)}</span>
+            <span>1.0</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const sem = data.semantic_metrics;
+      const extras = [
+        ["DINOv2 Layer 4 (Texture)", sem.layers.layer_4.toFixed(4)],
+        ["DINOv2 Layer 8 (Mid-level)", sem.layers.layer_8.toFixed(4)],
+        ["DINOv2 Layer 12 (Semantic)", sem.layers.layer_12.toFixed(4)],
+        ["Concat Layers 4+8+12", sem.layers.concat_4_8_12.toFixed(4)],
+        ["Patch Mean Cosine", sem.patch_mean_cosine.toFixed(4)],
+        ["Patch Min Cosine", sem.patch_min_cosine.toFixed(4)],
+        ["Embedding L2 Distance", sem.dinov2_l2_distance.toFixed(4)],
+        ["Angular Distance", `${sem.dinov2_angular_distance_deg.toFixed(2)}°`],
+      ];
+      el("dinoExtraGrid").innerHTML = extras.map(([k, v]) => `
+        <div class="model-card" style="padding:10px 12px;">
+          <div class="card-sub">${k}</div>
+          <div style="font-family:var(--mono); font-size:1.05rem; font-weight:700; margin-top:4px;">${v}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderResults(data) {
+      el("resultsSection").classList.add("visible");
+      renderViewer(data);
+      renderModels(data);
+      el("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    pollStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+best_threshold,validation_f1,validation_accuracy,validation_precision,validation_recall,validation_roc_auc
+0.3,0.9039985258890731,0.8984405458089668,0.8570929419986024,0.9563352826510721,0.975214101964897

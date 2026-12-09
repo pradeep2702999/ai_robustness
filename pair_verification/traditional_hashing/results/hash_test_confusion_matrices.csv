@@ -1,0 +1,4 @@
+algorithm,true_positive,true_negative,false_positive,false_negative
+phash,1828,2478,87,737
+dhash,1859,2461,104,706
+mhash,1968,2433,132,597

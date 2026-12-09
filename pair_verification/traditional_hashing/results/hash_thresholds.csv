@@ -1,0 +1,4 @@
+algorithm,threshold,validation_f1_at_selected_threshold,selection_metric,hash_bits
+phash,0.65625,0.8251220594762538,maximum_validation_f1,64
+dhash,0.65625,0.8428884026258205,maximum_validation_f1,64
+mhash,0.734375,0.8365281068274822,maximum_validation_f1,64

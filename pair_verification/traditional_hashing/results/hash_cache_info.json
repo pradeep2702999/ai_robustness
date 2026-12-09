@@ -1,0 +1,18 @@
+{
+  "hash_size": 8,
+  "hash_bits": 64,
+  "phash_dct_input_size": 32,
+  "algorithms": [
+    "phash",
+    "dhash",
+    "mhash"
+  ],
+  "manifest_path": "C:\\Users\\prade\\ai_robust\\pair_verification\\data\\image_manifest.csv",
+  "unique_manifest_paths": 1900,
+  "successfully_hashed": 1900,
+  "missing_files": 0,
+  "failed_files": 0,
+  "pHash_definition": "2D DCT; top-left 8x8 coefficients; threshold by block median",
+  "dHash_definition": "8x9 grayscale resize; horizontal adjacent-pixel differences",
+  "mHash_definition": "8x8 grayscale resize; threshold pixels by image mean"
+}

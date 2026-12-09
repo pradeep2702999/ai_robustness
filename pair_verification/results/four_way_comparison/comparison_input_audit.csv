@@ -1,0 +1,5 @@
+approach,file,threshold
+Traditional hashing,traditional_hashing\results\test_hash_scores.csv,pHash=.656250; dHash=.656250; mHash=.734375
+DINOv2 baseline,results\test_baseline_scores.csv,0.10796218365430832
+DINOv2 + Residual Adapter,results\residual_adapter_diffusion\test_pair_scores.csv,0.326
+DINOv2 partial fine-tuning layer 12,results\partial_finetune_dinov2_block12\test_pair_scores.csv,0.1618365931389308

@@ -1,0 +1,24 @@
+TRADITIONAL HASHING — TRANSFORMATION-WISE TEST ANALYSIS
+================================================================
+
+Thresholds were selected on validation data and applied unchanged to test data.
+Original-vs-transformed results include positive pairs with exactly one original image.
+Transformed-vs-transformed results include positive pairs where neither image is original.
+Composition metrics group all test pairs by their unordered transformation combination.
+
+INPUT COUNTS
+Test pairs: 5130
+Positive pairs: 2565
+Negative pairs: 2565
+Original-vs-transformed positive pairs: 270
+Transformed-vs-transformed positive pairs: 2295
+
+GLOBAL VALIDATION-SELECTED THRESHOLDS
+phash: 0.656250
+dhash: 0.656250
+mhash: 0.734375
+
+OUTPUT FILES
+transformation_original_vs_transformed.csv
+transformation_transformed_pairs.csv
+transformation_pair_composition_metrics.csv

@@ -1,0 +1,27 @@
+TRADITIONAL PERCEPTUAL HASHING — GRAPH NOTES
+=======================================================
+
+All plots use the uploaded/generated test-set CSV results.
+The first two graphs use original-vs-transformed positive pairs.
+The third graph averages transformed-vs-transformed false rejection rates across the three hash algorithms.
+The fourth graph averages F1 across algorithms for each transformation combination. Groups without both labels are excluded.
+
+Mean original-vs-transformed FRR by algorithm:
+algorithm
+phash    0.166667
+dhash    0.159259
+mhash    0.137037
+
+Mean transformed-vs-transformed FRR by algorithm:
+algorithm
+phash    0.301525
+dhash    0.288889
+mhash    0.244009
+
+Five highest average original-vs-transformed FRR transformations:
+transformation
+AIOutpainting_strong    0.955556
+AIOutpainting_medium    0.888889
+AIOutpainting_mild      0.800000
+DiffusionImg2Img_0.6    0.111111
+DiffusionImg2Img_0.4    0.022222
